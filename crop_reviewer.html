@@ -487,10 +487,10 @@ var CR = (function () {
     " id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, batch_id TEXT NOT NULL," +
     " action TEXT NOT NULL CHECK (action IN ('delete','rename','restore')), crops_dir TEXT NOT NULL," +
     " file_name TEXT NOT NULL, old_animal TEXT NOT NULL, new_animal TEXT, new_file_name TEXT," +
-    " old_path TEXT NOT NULL, new_path TEXT, suspicion_score REAL, nearest_foreign TEXT," +
+    " old_path TEXT NOT NULL, new_path TEXT," +
     " user TEXT, host TEXT, client_ip TEXT);";
   var ACTION_COLS = "id, ts, batch_id, action, crops_dir, file_name, old_animal, new_animal, new_file_name," +
-    " old_path, new_path, suspicion_score, nearest_foreign, user, host, client_ip";
+    " old_path, new_path, user, host, client_ip";
   var SCHEMA = ACTIONS_SQL +
     "CREATE INDEX IF NOT EXISTS ix_actions_ts ON actions (ts);" +
     "CREATE INDEX IF NOT EXISTS ix_actions_animal ON actions (old_animal);" +
@@ -576,15 +576,18 @@ var CR = (function () {
     for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     return u;
   }
-  // Logs written by the first version allow only delete / rename: rebuild the table to allow restore.
+  // Older logs: only delete / rename allowed, and the unused columns suspicion_score / nearest_foreign.
+  // Rebuild the table in the current layout; ids, times and all other columns are kept.
   function migrateLog(db) {
     var r = q1(db, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'actions'");
-    if (!r || String(r[0]).indexOf("'restore'") >= 0) return;
+    if (!r) return;
+    var sql = String(r[0]);
+    if (sql.indexOf("'restore'") >= 0 && sql.indexOf("suspicion_score") < 0 && sql.indexOf("nearest_foreign") < 0) return;
     db.exec("BEGIN");
     try {
-      db.exec("ALTER TABLE actions RENAME TO actions_v1;" + ACTIONS_SQL +
-              "INSERT INTO actions (" + ACTION_COLS + ") SELECT " + ACTION_COLS + " FROM actions_v1;" +
-              "DROP TABLE actions_v1;");
+      db.exec("ALTER TABLE actions RENAME TO actions_old;" + ACTIONS_SQL +
+              "INSERT INTO actions (" + ACTION_COLS + ") SELECT " + ACTION_COLS + " FROM actions_old;" +
+              "DROP TABLE actions_old;");
       db.exec("COMMIT");
     } catch (e) { db.exec("ROLLBACK"); throw e; }
   }

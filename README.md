@@ -348,9 +348,8 @@ One row per animal that has ever been marked. Animals never marked have no row.
 | `new_animal`, `new_file_name`, `new_path` | where it went (for delete: `_deleted/animal/file`, `new_animal` empty) |
 | `user` | who did it (the Reviewer field) |
 | `host`, `client_ip` | `browser` / empty |
-| `suspicion_score`, `nearest_foreign` | not used (kept for old rows) |
 
-Logs of the first program version (only `delete` / `rename`) are upgraded automatically. Old rows are kept.
+Logs of older program versions are upgraded to this layout automatically. Old rows are kept.
 
 ### Useful queries
 
@@ -402,9 +401,6 @@ pd.read_sql("SELECT animal, verified_by, verified_at FROM reviews WHERE verified
 ```
 
 ## 11. Review rules (recommended)
-
-Agree on the rules within the team before you start and apply them in the same way everywhere.
-Suggested rules:
 
 1. **Keep** a crop if you can confirm from it that it is this animal (the brand, or the part of it
    that is visible, matches and nothing contradicts it).
