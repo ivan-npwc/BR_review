@@ -17,6 +17,8 @@ list of animals that is checked against the branding database.
   **ivan@npwc.us** (see [Getting the archive](#3-getting-the-archive)).
 * Animal database: `support_base.sqlite`, included in this repository (branding records: sex, age at
   branding, date and site).
+* **Review results**: `crop_actions.sqlite`, created by the program **inside the crops folder**
+  (marks ☑/🚩 and every change — see [section 10](#10-where-the-review-results-are-saved)).
 
 ---
 
@@ -31,14 +33,15 @@ list of animals that is checked against the branding database.
 7. [What we get at the end](#7-what-we-get-at-the-end)
 8. [Getting started with Crop Reviewer](#8-getting-started-with-crop-reviewer)
 9. [Reviewing: step by step](#9-reviewing-step-by-step)
-10. [Review rules](#10-review-rules-recommended)
-11. [Program reference](#11-program-reference)
-12. [Working as a team](#12-working-as-a-team)
-13. [Files and tables (technical reference)](#13-files-and-tables-technical-reference)
-14. [Using the clean archive for machine learning](#14-using-the-clean-archive-for-machine-learning)
-15. [Troubleshooting](#15-troubleshooting)
-16. [License, citation, contact](#16-license-citation-contact)
-17. [References](#17-references)
+10. [Where the review results are saved](#10-where-the-review-results-are-saved)
+11. [Review rules](#11-review-rules-recommended)
+12. [Program reference](#12-program-reference)
+13. [Working as a team](#13-working-as-a-team)
+14. [Files and tables (technical reference)](#14-files-and-tables-technical-reference)
+15. [Using the clean archive for machine learning](#15-using-the-clean-archive-for-machine-learning)
+16. [Troubleshooting](#16-troubleshooting)
+17. [License, citation, contact](#17-license-citation-contact)
+18. [References](#18-references)
 
 ---
 
@@ -47,7 +50,7 @@ list of animals that is checked against the branding database.
 **Known individuals, known age, known sex.** The animals were marked in the long-term Steller sea
 lion branding program on rookeries of the Russian Far East. Pups were hot-iron branded with a unique
 alphanumeric brand at the age of two to five weeks. Branding began in 1989 and was carried out on
-all six study rookeries from 1996 (Altukhov et al. 2015, senior author V. N. Burkanov [4]).
+all six study rookeries from 1996 [4]. The program is headed by **V. N. Burkanov**.
 Almost every animal in the archive was branded as a pup (2,903 of the 2,910 animals found in
 the database). The branding record tells its sex, its
 exact year of birth and its natal rookery. Every crop has a date in its file name. So for every
@@ -128,6 +131,9 @@ Crops per year:
 └── _deleted/                       removed crops, kept per animal (made by the program)
     └── 0BrL/…
 ```
+
+The results of the review are the animal folders themselves, `_deleted/` and `crop_actions.sqlite`
+— see [section 10](#10-where-the-review-results-are-saved).
 
 ### Crop file names
 
@@ -210,11 +216,11 @@ recorded.
    linked to its sex, birth year and natal rookery.
 3. **Full provenance.** `crop_actions.sqlite` records every change: who, when, which file, from
    which folder, to which folder. Anyone can see exactly how the clean archive differs from the
-   raw one, and the work can be reproduced or audited.
+   raw one, and the work can be reproduced or audited (see [section 10](#10-where-the-review-results-are-saved)).
 4. **Hard negatives.** Removed crops (`_deleted/<animal>/`) are confirmed *not this animal* or *not
    identifiable* examples. They are useful as a false-positive class and for testing detectors.
 5. **Ready-to-use metadata.** `crop_index.sqlite` (animal, file, year) plus the database give a
-   table of every crop with date, camera, box, sex and age (see [section 14](#14-using-the-clean-archive-for-machine-learning)).
+   table of every crop with date, camera, box, sex and age (see [section 15](#15-using-the-clean-archive-for-machine-learning)).
 
 What it enables:
 
@@ -268,7 +274,7 @@ After an update of the program, reload the page with **Ctrl+F5**.
    **Year** filter. **🕓 Dates** writes date, time and camera on every crop.
 3. Look at every crop. **Double-click** (or Enter) opens the viewer: ← → to go through, **mouse
    wheel / double-click / + −** to **zoom** into the brand, drag to move, **0** to reset.
-4. For each crop decide (see [section 10](#10-review-rules-recommended)):
+4. For each crop decide (see [section 11](#11-review-rules-recommended)):
    * **correct** → do nothing;
    * **another animal** → select it and **Rename** (`R` or **right mouse button**). The rename
      dialog shows the crop being moved and, for the highlighted name, up to 8 crops of that animal
@@ -281,7 +287,8 @@ After an update of the program, reload the page with **Ctrl+F5**.
 5. Removed and moved crops stay in place as dark tiles with **↩** — one click brings a crop back.
    **Ctrl+Z** undoes the last action (repeat to go further back).
 6. When **all** crops of the animal (all years) are right, mark it **☐ Mark verified** → **☑ Verified**
-   (or press **V**). Your name and the date are saved.
+   (or press **V**). Your name and the date are saved in `crop_actions.sqlite`, table `reviews`
+   (see [section 10](#10-where-the-review-results-are-saved)).
 7. Press **Esc** to go back to the list and take the next animal.
 
 ### Other tools
@@ -293,7 +300,108 @@ After an update of the program, reload the page with **Ctrl+F5**.
 * **🕘 History**: the last 300 actions. **↩** on a delete row brings that crop back from `_deleted`.
 * **Show → ♀ Females / ♂ Males / Not in the animal base**.
 
-## 10. Review rules (recommended)
+## 10. Where the review results are saved
+
+Everything the review produces is written **into the crops folder itself** — not next to the program:
+
+| What | Where |
+|---|---|
+| the corrected archive: crops in the folders of the right animals | the animal folders |
+| removed crops | `_deleted/<animal>/` |
+| **review marks**: ☑ verified, 🚩 deferred — who set them and when | **`crop_actions.sqlite`, table `reviews`** |
+| **every change**: delete, move, bring back — who, when, from where, to where | **`crop_actions.sqlite`, table `actions`** |
+| the current list of crops | `crop_index.sqlite` (see [section 14](#14-files-and-tables-technical-reference)) |
+
+`crop_actions.sqlite` is an ordinary SQLite database. Open it with
+[DB Browser for SQLite](https://sqlitebrowser.org/), R (RSQLite) or Python (sqlite3). The program
+creates it at the first start and rewrites it after every action and every mark.
+
+* It is **the record of all the review work**. It is small: **back it up regularly** (copy the file,
+  for example once a day) and keep it together with the archive.
+* If you review a **copy** of the archive, your results are in the `crop_actions.sqlite` of that copy.
+* Marks belong to the animal **folder name**. If a folder is renamed outside the program, its mark
+  stays under the old name.
+* Read the file freely, but do not change it while the program is open.
+
+### Table `reviews` — the state of each animal
+
+One row per animal that has ever been marked. Animals never marked have no row.
+
+| column | meaning |
+|---|---|
+| `animal` | animal folder name |
+| `verified` | `1` = ☑ verified; `0` = not verified (the mark was removed) |
+| `verified_at` | when it was marked verified (local time, ISO 8601: `2026-12-07T10:10:00`) |
+| `verified_by` | who marked it (the Reviewer field) |
+| `deferred` | `1` = 🚩 deferred (come back later) |
+| `updated_at`, `updated_by` | last change of this row (any mark): when and who |
+
+### Table `actions` — every change, one row per crop
+
+| column | meaning |
+|---|---|
+| `id`, `ts` | running number; local time, ISO 8601 |
+| `batch_id` | one click = one batch; undo batches start with `undo-` |
+| `action` | `delete`, `rename` (moved to another animal) or `restore` (brought back from `_deleted`) |
+| `crops_dir` | name of the crops folder (the browser does not see full paths) |
+| `file_name`, `old_animal`, `old_path` | where the crop was (`animal/file`; for restore `_deleted/animal/file`) |
+| `new_animal`, `new_file_name`, `new_path` | where it went (for delete: `_deleted/animal/file`, `new_animal` empty) |
+| `user` | who did it (the Reviewer field) |
+| `host`, `client_ip` | `browser` / empty |
+| `suspicion_score`, `nearest_foreign` | not used (kept for old rows) |
+
+Logs of the first program version (only `delete` / `rename`) are upgraded automatically. Old rows are kept.
+
+### Useful queries
+
+```sql
+-- progress: how many animals are verified / deferred
+SELECT SUM(verified) AS verified, SUM(deferred) AS deferred FROM reviews;
+-- (the number of animals: SELECT COUNT(DISTINCT animal) FROM crops; in crop_index.sqlite)
+
+-- verified animals: who and when
+SELECT animal, verified_by, verified_at FROM reviews WHERE verified = 1 ORDER BY verified_at;
+
+-- deferred animals
+SELECT animal, updated_by, updated_at FROM reviews WHERE deferred = 1;
+
+-- work per reviewer and day (crops deleted / moved / brought back; actions undone later are counted too)
+SELECT user, substr(ts, 1, 10) AS day, action, COUNT(*) AS crops
+FROM actions WHERE batch_id NOT LIKE 'undo-%'
+GROUP BY user, day, action ORDER BY day, user;
+
+-- all moves: which crop went from which animal to which
+SELECT ts, user, old_animal, new_animal, file_name, new_file_name
+FROM actions WHERE action = 'rename' ORDER BY id;
+
+-- crops that are in _deleted now (deleted and not brought back)
+SELECT d.old_animal, d.file_name, d.new_path, d.ts, d.user
+FROM actions d
+WHERE d.action = 'delete'
+  AND NOT EXISTS (SELECT 1 FROM actions r
+                  WHERE r.action = 'restore' AND r.old_path = d.new_path AND r.id > d.id);
+
+-- which animals are confused with which (stored as -> really)
+SELECT old_animal AS stored_as, new_animal AS really, COUNT(*) AS crops
+FROM actions WHERE action = 'rename' AND batch_id NOT LIKE 'undo-%'
+GROUP BY old_animal, new_animal ORDER BY crops DESC LIMIT 20;
+```
+
+From R or Python:
+
+```r
+library(DBI)
+con <- dbConnect(RSQLite::SQLite(), "<crops folder>/crop_actions.sqlite")
+dbGetQuery(con, "SELECT animal, verified_by, verified_at FROM reviews WHERE verified = 1")
+```
+
+```python
+import sqlite3, pandas as pd
+con = sqlite3.connect("<crops folder>/crop_actions.sqlite")
+pd.read_sql("SELECT animal, verified_by, verified_at FROM reviews WHERE verified = 1", con)
+```
+
+## 11. Review rules (recommended)
 
 Agree on the rules within the team before you start and apply them in the same way everywhere.
 Suggested rules:
@@ -312,7 +420,7 @@ Suggested rules:
 6. Mark **☑ verified** only when the **whole** folder (all years) has been checked.
 7. Type your name in **Reviewer** before you start, so the log shows who did what.
 
-## 11. Program reference
+## 12. Program reference
 
 ### Mouse and keyboard
 
@@ -350,7 +458,7 @@ one. On the empty part of the gallery it renames the selection.
 * At the right: the crops folder, the database file and the state of the index
   (*from …*, *saving…*, *saved hh:mm*; *(saved copy)* = the database copy kept in the browser is used).
 
-## 12. Working as a team
+## 13. Working as a team
 
 * Crop Reviewer edits the folder it is pointed at and rewrites `crop_actions.sqlite` after every
   action. **Only one person (one browser tab) may work on one crops folder at a time.** Two people
@@ -365,30 +473,13 @@ one. On the empty part of the gallery it renames the selection.
     *A merge script is not part of this repository yet.*
 * Always type your name in **Reviewer**.
 
-## 13. Files and tables (technical reference)
+## 14. Files and tables (technical reference)
 
 The program creates three things **inside the crops folder**:
 
-### `crop_actions.sqlite` — the log
+### `crop_actions.sqlite` — review marks and the log of changes
 
-Table **`actions`**, one row per moved crop:
-
-| column | meaning |
-|---|---|
-| `id`, `ts` | auto id, local time ISO 8601 |
-| `batch_id` | one click = one batch; undo batches start with `undo-` |
-| `action` | `delete`, `rename` or `restore` (brought back from `_deleted`) |
-| `crops_dir` | name of the crops folder (the browser does not see full paths) |
-| `file_name`, `old_animal`, `old_path` | where the crop was (`animal/file`; for restore `_deleted/animal/file`) |
-| `new_animal`, `new_file_name`, `new_path` | where it went (for delete: `_deleted/animal/file`, `new_animal` empty) |
-| `suspicion_score`, `nearest_foreign` | not used (kept for old rows) |
-| `user` | the Reviewer field |
-| `host`, `client_ip` | `browser` / empty |
-
-Table **`reviews`**, one row per marked animal: `animal, verified, verified_at, verified_by,
-deferred, updated_at, updated_by`.
-
-Logs of the first program version (only `delete` / `rename`) are upgraded automatically. Old rows are kept.
+See [section 10](#10-where-the-review-results-are-saved).
 
 ### `crop_index.sqlite` — the list of crops
 
@@ -423,7 +514,7 @@ Empty `_deleted` yourself when you are sure, or keep it as a set of negative exa
 * The program keeps the folder permission, the database copy and small settings (year, filter,
   recent names, reviewer) in the browser.
 
-## 14. Using the clean archive for machine learning
+## 15. Using the clean archive for machine learning
 
 ### One table of all crops
 
@@ -469,7 +560,7 @@ Run **⟲ Full rescan** once before exporting, so the index matches the disk exa
 * **Labels for other tasks:** brand text = folder name without the side letter (`103ML` → `103M`);
   sex and exact age from the database; date, time and camera from the file name.
 
-## 15. Troubleshooting
+## 16. Troubleshooting
 
 | Problem | What to do |
 |---|---|
@@ -482,16 +573,16 @@ Run **⟲ Full rescan** once before exporting, so the index matches the disk exa
 | *does not match the action log — listing all folders again* | The log was replaced or deleted. The program rebuilds the index by itself; wait. |
 | The first start is slow | It lists all ~2 million files once. Later starts read `crop_index.sqlite`. |
 | Something looks old after an update | Reload with **Ctrl+F5**. |
-| Two people at once | Not supported on one folder; see [section 12](#12-working-as-a-team). |
+| Two people at once | Not supported on one folder; see [section 13](#13-working-as-a-team). |
 
-## 16. License, citation, contact
+## 17. License, citation, contact
 
 * **Download link for the archive (3 zip files on Google Drive):** on request — **ivan@npwc.us**.
 * **Code license:** MIT — see [LICENSE](LICENSE). sql.js, embedded in `crop_reviewer.html`, is MIT-licensed too.
 * **Data license and terms of use:** **TODO** (set by the data owners).
 * **How to cite:** **TODO**.
 
-## 17. References
+## 18. References
 
 1. Nepovinnykh E. et al. (2022). SealID: Saimaa ringed seal re-identification dataset. *Sensors* 22(19): 7602.
    https://doi.org/10.3390/s22197602
