@@ -13,8 +13,10 @@ list of animals that is checked against the branding database.
 
 * Code (this repository): `crop_reviewer.html` — open it in Google Chrome or Microsoft Edge;
   nothing to install.
-* Photo archive: ~70 GB; Google Drive download link **on request** (see [Getting the archive](#3-getting-the-archive)).
-* Animal database: `support_base.sqlite` (branding records: sex, age at branding, date and site).
+* Photo archive: ~70 GB in 3 zip files on Google Drive; download link **on request** from
+  **ivan@npwc.us** (see [Getting the archive](#3-getting-the-archive)).
+* Animal database: `support_base.sqlite`, included in this repository (branding records: sex, age at
+  branding, date and site).
 
 ---
 
@@ -35,15 +37,19 @@ list of animals that is checked against the branding database.
 13. [Files and tables (technical reference)](#13-files-and-tables-technical-reference)
 14. [Using the clean archive for machine learning](#14-using-the-clean-archive-for-machine-learning)
 15. [Troubleshooting](#15-troubleshooting)
-16. [Data provenance, license, citation, contact](#16-data-provenance-license-citation-contact)
+16. [License, citation, contact](#16-license-citation-contact)
 17. [References](#17-references)
 
 ---
 
 ## 1. Why this archive matters
 
-**Known individuals, known age, known sex.** Almost every animal in the archive was branded as a
-pup (2,903 of the 2,910 animals found in the database). The branding record tells its sex, its
+**Known individuals, known age, known sex.** The animals were marked in the long-term Steller sea
+lion branding program on rookeries of the Russian Far East. Pups were hot-iron branded with a unique
+alphanumeric brand at the age of two to five weeks. Branding began in 1989 and was carried out on
+all six study rookeries from 1996 (Altukhov et al. 2015, senior author V. N. Burkanov [4]).
+Almost every animal in the archive was branded as a pup (2,903 of the 2,910 animals found in
+the database). The branding record tells its sex, its
 exact year of birth and its natal rookery. Every crop has a date in its file name. So for every
 crop of such an animal we know **who** it is, **how old** it was (0 to 29 years in this archive),
 **its sex**, **where it was born**, and **when and on which camera** it was photographed.
@@ -95,15 +101,17 @@ Crops per year:
 
 ## 3. Getting the archive
 
-1. Ask for the download link (see [Contact](#16-data-provenance-license-citation-contact)).
-   The archive is shared from Google Drive. The message with the link says how it is split into parts.
-2. You need about **70 GB** of free space for the unpacked archive, plus room for the downloaded parts.
-3. Unpack it to a **local disk or a NAS**. The unpacked **crops folder** must contain one sub-folder
-   per animal (see [section 4](#4-how-the-archive-is-organized)).
+1. Ask for the download link: **ivan@npwc.us**. The archive is shared from Google Drive as
+   **3 zip files**.
+2. You need about **70 GB** of free space for the unpacked archive, plus room for the three zip files.
+3. Unpack **all three** zip files into **one and the same folder** on a **local disk or a NAS**.
+   Together they give one **crops folder** with one sub-folder per animal, about 2,900 in total
+   (see [section 4](#4-how-the-archive-is-organized)).
 4. **Do not review inside a folder that Google Drive (or any other cloud client) is syncing.**
    Two million small files and constant moves will keep the sync busy for days, and conflicts are possible.
-5. Put `crop_reviewer.html` and `support_base.sqlite` together in one folder, for example
-   the folder of this repository. They do not have to be next to the crops.
+5. Get this repository (**Code → Download ZIP**, or `git clone https://github.com/ivan-npwc/BR_review`).
+   It contains `crop_reviewer.html` and `support_base.sqlite`; keep the two files together. They do
+   not have to be next to the crops.
 
 ## 4. How the archive is organized
 
@@ -229,7 +237,8 @@ SQLite (sql.js, MIT license) is built into the file.
    allow *View and edit files*.
    *First time only:* the program lists every animal folder and saves the list to
    `crop_index.sqlite`. For 2 million crops on a network disk this can take a long time
-   (tens of minutes). It is done once. Later starts take seconds.
+   (tens of minutes). It is done once. Later starts take seconds. If the unpacked archive already
+   contains `crop_index.sqlite`, the first start is fast as well.
 3. **Reviewer:** type your name in the top bar. It is written into the log with every change and mark.
 4. **Animal database, once:** a blue bar above the animal list says
    *Sex and age: the browser needs your OK once…* → click **Pick support_base.sqlite** and select
@@ -475,14 +484,10 @@ Run **⟲ Full rescan** once before exporting, so the index matches the disk exa
 | Something looks old after an update | Reload with **Ctrl+F5**. |
 | Two people at once | Not supported on one folder; see [section 12](#12-working-as-a-team). |
 
-## 16. Data provenance, license, citation, contact
+## 16. License, citation, contact
 
-> **TODO (authors):** describe where the photos come from (camera stations and rookeries, years,
-> who took and processed them), how the crops and their first labels were produced, and the
-> institutions involved.
-
-* **Download link for the archive:** on request — **TODO: contact e-mail**.
-* **Code license:** **TODO** (sql.js, embedded in `crop_reviewer.html`, is MIT-licensed).
+* **Download link for the archive (3 zip files on Google Drive):** on request — **ivan@npwc.us**.
+* **Code license:** MIT — see [LICENSE](LICENSE). sql.js, embedded in `crop_reviewer.html`, is MIT-licensed too.
 * **Data license and terms of use:** **TODO** (set by the data owners).
 * **How to cite:** **TODO**.
 
@@ -494,3 +499,7 @@ Run **⟲ Full rescan** once before exporting, so the index matches the disk exa
    for ecological studies of harbor seals. *Ecology and Evolution*. https://doi.org/10.1002/ece3.8851
 3. NOAA Fisheries, Alaska Fisheries Science Center: Steller sea lion brand database / brand data.
    https://www.fisheries.noaa.gov/resource/data/steller-sea-lion-brand-database
+4. Altukhov A. V., Andrews R. D., Calkins D. G., Gelatt T. S., Gurarie E. D., Loughlin T. R., Mamaev E. G.,
+   Nikulin V. S., Permyakov P. A., Ryazanov S. D., Vertyankin V. V., Burkanov V. N. (2015). Age specific
+   survival rates of Steller sea lions at rookeries with divergent population trends in the Russian
+   Far East. *PLoS ONE* 10(5): e0127292. https://doi.org/10.1371/journal.pone.0127292
